@@ -1,93 +1,128 @@
 # Sistem Nilai Mahasiswa
 
-Aplikasi Python dan Flask dengan antarmuka web dan REST API JSON. Data hanya disimpan sementara di memori dan akan hilang saat aplikasi atau container dimulai ulang. Proyek demonstrasi ini berjalan pada satu proses, bukan database.
+Aplikasi web sederhana untuk mengelola data dan nilai mahasiswa. Aplikasi dibuat dengan Python dan Flask, menggunakan REST API dengan format JSON dan SQLite untuk menyimpan data.
 
-## Identitas dan pengumpulan (isi sendiri)
-- Nama:Indah Wulandari
-- NIM:2371020081
-- Kelas:7D Sistem Informasi
-- Tautan repositori GitHub publik: …
-- Tautan video Google Drive: … (aktifkan **Anyone with the link / Viewer**)
+## Identitas
 
-## Fitur dan aturan
-Tambah mahasiswa dengan NIM unik dan jenis reguler/beasiswa, tambah nilai 0–100, tampilkan, cari berdasarkan NIM, dan hapus mahasiswa. NIM berupa teks tidak kosong tanpa garis miring. Rata-rata = jumlah nilai / banyak nilai. Grade: A ≥ 80, B ≥ 70, C ≥ 60, D ≥ 50, E < 50; rentang ini asumsi karena soal tidak menetapkannya. Lulus reguler ≥ 60 dan beasiswa ≥ 75. Sebelum ada nilai, grade dan rata-rata `null` serta status `Belum ada nilai`. Perhitungan grade dan kelulusan menggunakan rata-rata asli, bukan angka tampilan yang dibulatkan dua desimal.
+- **Nama:** Indah Wulandari
+- **NPM:** 2371020081
+- **Kelas:** 7D Sistem Informasi
+- **Program Studi:** Sistem Informasi
+- **Repositori GitHub:** https://github.com/Indah-wulandari/sistem-nilai-mahasiswa
+- **Video tutorial Google Drive:** TEMPEL_LINK_VIDEO_DI_SINI
 
-## Struktur
-- `models.py`: class dan logika bisnis.
-- `app.py`: REST API, validasi dan penanganan kesalahan.
-- `templates/index.html`: antarmuka web.
-- `tests/test_app.py`: pengujian otomatis.
-- `requirements.txt`, `Dockerfile`, `.dockerignore`: dependensi dan container.
+> Akses video Google Drive perlu diatur ke **Siapa saja yang memiliki link / Anyone with the link** sebagai **Viewer**.
 
-## Menjalankan lokal
-Persyaratan Python 3.10+ dan pip. Dari folder proyek:
-```bash
+## Fitur aplikasi
+
+- Menambah dan menampilkan data mahasiswa reguler atau beasiswa.
+- Mencari mahasiswa berdasarkan nama atau NIM.
+- Mengubah nama dan jenis mahasiswa, serta menghapus mahasiswa. NIM tidak diubah melalui aplikasi.
+- Menambah, mengubah, dan menghapus nilai satu per satu. Nilai yang diterima berupa angka antara 0 sampai 100.
+- Menghitung rata-rata, grade, dan status kelulusan secara otomatis.
+- Menyimpan data mahasiswa dan nilai dalam database SQLite.
+- Memberikan pesan kesalahan, misalnya saat NIM sudah terdaftar atau input tidak valid.
+
+## Aturan penilaian
+
+Rata-rata dihitung dengan menjumlahkan seluruh nilai, lalu membaginya dengan jumlah nilai.
+
+| Rata-rata | Grade |
+|---|---|
+| 80–100 | A |
+| 70 sampai kurang dari 80 | B |
+| 60 sampai kurang dari 70 | C |
+| 50 sampai kurang dari 60 | D |
+| Kurang dari 50 | E |
+
+- Mahasiswa **reguler** lulus jika rata-rata minimal **60**.
+- Mahasiswa **beasiswa** lulus jika rata-rata minimal **75**.
+- Jika belum memiliki nilai, statusnya **Belum ada nilai**.
+- Penentuan grade dan status menggunakan rata-rata sebelum pembulatan tampilan.
+
+## Struktur proyek
+
+- `models.py` — class mahasiswa dan logika perhitungan nilai.
+- `database.py` — penyimpanan dan pengambilan data SQLite.
+- `app.py` — aplikasi Flask, endpoint API, dan penanganan error.
+- `templates/index.html` — tampilan halaman web.
+- `tests/test_app.py` — pengujian aplikasi.
+- `requirements.txt` — daftar dependensi Python.
+- `Dockerfile` — petunjuk pembuatan image Docker.
+- `.dockerignore` dan `.gitignore` — daftar file yang diabaikan oleh Docker dan Git.
+
+## Konsep pemrograman dan OOP
+
+- **Encapsulation:** data nilai disimpan di dalam class `Mahasiswa` dan penambahan nilai dilakukan melalui method yang memvalidasi input.
+- **Inheritance:** `MahasiswaReguler` dan `MahasiswaBeasiswa` merupakan turunan dari `Mahasiswa`.
+- **Polymorphism:** kedua jenis mahasiswa memiliki method `status()` dengan batas kelulusan yang berbeda.
+- **Struktur data:** nilai mahasiswa dikelola menggunakan list; dictionary dengan NIM sebagai kunci digunakan saat data mahasiswa dimuat.
+- Program juga menggunakan fungsi, operator, percabangan, dan perulangan.
+
+## Arsitektur aplikasi
+
+Alur sederhananya adalah:
+
+**Browser → HTTP request → API Flask → logika mahasiswa dan SQLite → respons JSON → browser.**
+
+Browser menampilkan halaman dan mengirim permintaan. Flask memproses permintaan, menggunakan model dan database untuk mengolah data, lalu mengirimkan hasil dalam format JSON.
+
+## Menjalankan aplikasi dengan Docker
+
+Pastikan Docker Desktop sudah berjalan. Buka terminal di folder proyek, lalu jalankan:
+
+```powershell
+docker build -t sistem-nilai-mahasiswa .
+```
+
+Setelah build selesai, jalankan:
+
+```powershell
+docker run --rm -p 5000:5000 --name sistem-nilai -v nilai-data:/data sistem-nilai-mahasiswa
+```
+
+Buka **http://localhost:5000** di browser. Untuk menghentikan container yang berjalan di terminal tersebut, tekan **Ctrl+C**.
+
+Volume `nilai-data` menyimpan database di luar container, sehingga data pada volume tersebut tetap tersedia ketika container dihentikan atau dihapus. Gunakan kembali volume yang sama saat menjalankan aplikasi. Data yang sebelumnya berada di container tanpa volume **tidak otomatis berpindah** ke volume ini.
+
+Jika nama container atau port 5000 sudah digunakan, periksa container dan proses yang sedang berjalan sebelum menjalankan perintah lagi. Cadangkan data penting sebelum menghentikan atau menghapus container lama.
+
+## Menjalankan aplikasi dengan Python
+
+Jika ingin menjalankan tanpa Docker, pastikan Python dan pip sudah terpasang. Di PowerShell pada folder proyek:
+
+```powershell
 python -m venv .venv
-source .venv/bin/activate  # Linux/macOS; Windows PowerShell: .venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python app.py
 ```
-Buka http://localhost:5000. Jalankan tes: `python -m unittest discover -s tests -v`.
 
-## Docker
-Pasang Docker dan jalankan daemon, lalu dari folder proyek:
-```bash
-docker build -t sistem-nilai-mahasiswa .
-docker run --rm -p 5000:5000 --name sistem-nilai sistem-nilai-mahasiswa
+Buka **http://localhost:5000**. Secara default, aplikasi lokal menyimpan database di `data/mahasiswa.db`. Database lokal ini terpisah dari database dalam volume Docker.
+
+Untuk menjalankan pengujian:
+
+```powershell
+python -m unittest discover -s tests -v
 ```
-Buka http://localhost:5000. Hentikan dengan Ctrl+C. Jika port sudah digunakan, gunakan `-p 8080:5000` dan buka port 8080. Compose tidak diperlukan karena hanya satu layanan.
 
 ## REST API
+
 | Metode | Endpoint | Fungsi |
 |---|---|---|
-| GET | `/api/mahasiswa` | Daftar mahasiswa |
-| POST | `/api/mahasiswa` | Tambah mahasiswa |
-| GET | `/api/mahasiswa/<nim>` | Cari berdasarkan NIM tepat |
-| POST | `/api/mahasiswa/<nim>/nilai` | Tambah nilai |
-| DELETE | `/api/mahasiswa/<nim>` | Hapus mahasiswa |
+| GET | `/api/mahasiswa` | Menampilkan daftar mahasiswa |
+| POST | `/api/mahasiswa` | Menambah mahasiswa |
+| GET | `/api/mahasiswa/<nim>` | Mengambil mahasiswa berdasarkan NIM |
+| PUT | `/api/mahasiswa/<nim>` | Mengubah nama dan jenis mahasiswa |
+| DELETE | `/api/mahasiswa/<nim>` | Menghapus mahasiswa |
+| POST | `/api/mahasiswa/<nim>/nilai` | Menambah nilai |
+| PUT | `/api/mahasiswa/<nim>/nilai/<id>` | Mengubah satu nilai |
+| DELETE | `/api/mahasiswa/<nim>/nilai/<id>` | Menghapus satu nilai |
 
-Contoh perintah curl:
-```bash
-curl -X POST http://localhost:5000/api/mahasiswa -H 'Content-Type: application/json' -d '{"nama":"Ani","nim":"001","jenis":"beasiswa"}'
-curl -X POST http://localhost:5000/api/mahasiswa/001/nilai -H 'Content-Type: application/json' -d '{"nilai":75}'
-curl http://localhost:5000/api/mahasiswa/001
-curl -X DELETE http://localhost:5000/api/mahasiswa/001
-```
-Contoh respons setelah menambah nilai: `{"nama":"Ani","nim":"001","jenis":"beasiswa","nilai":[75],"rata_rata":75.0,"grade":"B","status":"Lulus"}`. Urutan field tidak dijamin.
+Respons API menggunakan JSON. Contoh respons bisa dilihat dengan membuka **http://localhost:5000/api/mahasiswa** saat aplikasi berjalan. Jika belum ada mahasiswa, hasilnya berupa `[]`.
 
-Status HTTP: 201 untuk tambah mahasiswa, 200 untuk operasi berhasil lainnya, 400 untuk input tidak valid atau NIM duplikat, 404 jika mahasiswa tidak ditemukan, 500 untuk kesalahan internal. Error berformat `{"error":"..."}`. Untuk simulasi, kirim `{"nilai":101}` ke endpoint nilai dan tunjukkan respons 400.
+Penanganan error menggunakan validasi dan mekanisme `try`/`except` serta handler di Flask. Contohnya, input tidak valid atau NIM duplikat mendapat respons **400**, mahasiswa yang tidak ditemukan mendapat respons **404**, dan kesalahan internal mendapat respons **500**.
 
-## Konsep pemrograman
-- **Encapsulation:** `Mahasiswa` memiliki atribut private, property nama/NIM yang tervalidasi dan getter nilai yang mengembalikan salinan. Nilai ditambah melalui method tervalidasi.
-- **Inheritance:** `MahasiswaReguler` dan `MahasiswaBeasiswa` mewarisi `Mahasiswa`.
-- **Polymorphism:** masing-masing mengimplementasikan `status()` dengan ambang berbeda; `to_dict()` memanggil implementasi yang sesuai.
-- **Struktur data:** `DaftarMahasiswa` menggunakan dictionary berkunci NIM, setiap mahasiswa memiliki list nilai. Fungsi, operator, percabangan dan perulangan digunakan di aplikasi.
-- **Arsitektur:** browser → request HTTP → Flask → objek dan dictionary → respons JSON → browser. Error ditangani melalui validasi, handler `ValueError`, HTTP exception dan kesalahan tak terduga.
+## Video tutorial
 
-## GitHub: minimal 5 commit
-Buat repositori **publik** bernama `sistem-nilai-mahasiswa` di akun Anda, lalu buat commit bertahap sesuai pekerjaan yang Anda pahami. Contoh dari folder proyek (jangan add semua file sekaligus):
-```bash
-git init
-git add models.py
-git commit -m "feat: buat model mahasiswa dan logika nilai"
-git add app.py requirements.txt
-git commit -m "feat: tambahkan REST API mahasiswa"
-git add templates/index.html
-git commit -m "feat: tambahkan antarmuka web"
-git add tests/test_app.py
-git commit -m "test: uji model dan endpoint API"
-git add Dockerfile .dockerignore .gitignore README.md
-git commit -m "docs: lengkapi Docker dan panduan proyek"
-git branch -M main
-git remote add origin URL_REPOSITORI_GITHUB_ANDA
-git push -u origin main
-```
-Ganti URL dengan URL repositori Anda. Perintah ini tidak otomatis membuat repositori GitHub. Isi identitas dan tautan setelah tersedia, lalu commit perubahan tersebut.
-
-## Panduan video demonstrasi (10–15 menit)
-Rekam layar minimal 720p dengan suara jelas; facecam disarankan. Jelaskan menggunakan bahasa sendiri dan demonstrasikan langsung:
-1. **Pembukaan (±1 menit):** nama, NIM, kelas, tujuan aplikasi.
-2. **Kode dan GitHub (±4–5 menit):** struktur repositori, riwayat ≥5 commit, dictionary, list, fungsi, percabangan, dan konsep OOP di `models.py`.
-3. **Arsitektur dan error (±3–4 menit):** alur browser → API → model → JSON; demonstrasikan nilai 101 atau NIM duplikat (400) dan NIM tidak ditemukan (404).
-4. **Docker dan aplikasi (±3–4 menit):** jelaskan Dockerfile, jalankan `docker build` dan `docker run` di terminal, buka aplikasi lalu tambah mahasiswa reguler dan beasiswa, nilai, cari dan hapus.
-5. Unggah video ke Google Drive, aktifkan akses siapa saja yang memiliki link sebagai Viewer, isi tautan di README dan kumpulkan melalui LMS/formulir sesuai arahan dosen.
+Video menjelaskan struktur kode dan GitHub, konsep OOP, alur API dan penanganan error, serta proses build dan menjalankan aplikasi menggunakan Docker. Link video tersedia pada bagian **Identitas** di atas.
